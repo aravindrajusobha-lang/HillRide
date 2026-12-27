@@ -4,7 +4,7 @@ import { ApiError } from '../middleware/errors.js';
 import { newId, newSecret, secretHash, store } from '../services/store.js';
 
 const router = Router();
-const FREE_CANCEL_MS = 3 * 60 * 1000;
+const FREE_CANCEL_MS = 5 * 60 * 1000;
 const SHARE_TTL_MS = 12 * 60 * 60 * 1000;
 
 function equalHash(candidate, expectedHash) {

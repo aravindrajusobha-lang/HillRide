@@ -1,122 +1,192 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
+import './Features.css'
+import arakuValleyHero from './assets/araku-valley-hero.jpg'
+import arakuSunsetRoute from './assets/araku-sunset-route.jpg'
+
+const initialBikes = [
+  { id: 'bike-1', name: 'Honda Activa 6G', cc: 110, mileage: 45, type: 'Scooter', price: 699, location: 'Araku', rating: '4.8', image: 'photo-1558981806-ec527fa84c39', tag: 'Easy rides', available: true },
+  { id: 'bike-2', name: 'TVS Raider 125', cc: 125, mileage: 55, type: 'Street', price: 799, location: 'Paderu', rating: '4.8', image: 'photo-1558981403-c5f9899a28bc', tag: 'Top rated', available: true },
+  { id: 'bike-3', name: 'Yamaha FZ-S FI', cc: 149, mileage: 46, type: 'Street', price: 999, location: 'Araku', rating: '4.9', image: 'photo-1558981806-ec527fa84c39', tag: '', available: true },
+  { id: 'bike-4', name: 'TVS Apache RTR 200', cc: 197, mileage: 40, type: 'Street', price: 1199, location: 'Paderu', rating: '4.7', image: 'photo-1558981403-c5f9899a28bc', tag: 'Great value', available: true },
+  { id: 'bike-5', name: 'Bajaj Pulsar 220F', cc: 220, mileage: 38, type: 'Sport', price: 1299, location: 'Araku', rating: '4.8', image: 'photo-1558981806-ec527fa84c39', tag: '', available: true },
+  { id: 'bike-6', name: 'Royal Enfield Hunter 350', cc: 349, mileage: 36, type: 'Cruiser', price: 1599, location: 'Paderu', rating: '4.9', image: 'photo-1558981403-c5f9899a28bc', tag: 'Popular', available: true },
+  { id: 'bike-7', name: 'Royal Enfield Classic 350', cc: 349, mileage: 35, type: 'Cruiser', price: 1699, location: 'Araku', rating: '4.9', image: 'photo-1558981806-ec527fa84c39', tag: '', available: true },
+  { id: 'bike-8', name: 'KTM Duke 390', cc: 399, mileage: 30, type: 'Sport', price: 1999, location: 'Paderu', rating: '4.9', image: 'photo-1558981403-c5f9899a28bc', tag: 'Top rated', available: true },
+]
+const routePage = () => ({ '/customer': 'home', '/customer/register': 'register', '/owner': 'owner', '/rider': 'rider', '/admin': 'admin' }[window.location.pathname] || 'home')
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback } }
+const readBikes = () => {
+  const saved = read('hillride-bikes', null)
+  if (!Array.isArray(saved)) return initialBikes
+  return [...initialBikes, ...saved.filter((bike) => !initialBikes.some((seed) => seed.id === bike.id))]
+}
+const money = (value) => `₹${Number(value).toLocaleString('en-IN')}`
+const photo = (id, width = 700) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`
+
+function Icon({ name, size = 18 }) {
+  const paths = {
+    ride: <><path d="M5 17h14l-1.6-5.2a2 2 0 0 0-1.9-1.4H8.5a2 2 0 0 0-1.9 1.4L5 17Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="m9 10 1.5-3h3L15 10M12 7V5"/></>,
+    pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
+    arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
+    star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>,
+    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
+    clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    logout: <><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></>,
+  }
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.ride}</svg>
+}
+
+function Bike3D({ interactive = false, showCaption = true }) {
+  const [rotation, setRotation] = useState(-14)
+  const drag = useRef(null)
+  const startDrag = (event) => {
+    if (!interactive) return
+    drag.current = { x: event.clientX, rotation }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const moveDrag = (event) => {
+    if (drag.current) setRotation(drag.current.rotation + (event.clientX - drag.current.x) * 0.8)
+  }
+  const stopDrag = () => { drag.current = null }
+  return <div className={`bike3d-stage${interactive ? ' interactive' : ''}`} aria-label={interactive ? 'Drag or use arrow keys to rotate the motorcycle 360 degrees' : 'Animated 3D style motorcycle illustration'} role={interactive ? 'group' : 'img'}><div className="bike3d-aura"/><div className="bike3d-model" style={interactive ? { '--bike-rotation': `${rotation}deg` } : undefined} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onKeyDown={(event) => { if (event.key === 'ArrowLeft') setRotation((value) => value - 15); if (event.key === 'ArrowRight') setRotation((value) => value + 15) }} tabIndex={interactive ? 0 : undefined}><svg viewBox="0 0 620 360" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tank" x1="250" y1="115" x2="373" y2="190" gradientUnits="userSpaceOnUse"><stop stopColor="#e9f6b6"/><stop offset=".55" stopColor="#a8ca62"/><stop offset="1" stopColor="#506c3d"/></linearGradient><linearGradient id="metal" x1="160" y1="190" x2="480" y2="260" gradientUnits="userSpaceOnUse"><stop stopColor="#f4f4e8"/><stop offset=".5" stopColor="#829282"/><stop offset="1" stopColor="#e2ead2"/></linearGradient><radialGradient id="wheel"><stop stopColor="#29352e"/><stop offset=".7" stopColor="#101713"/><stop offset=".73" stopColor="#d5e4b0"/><stop offset=".79" stopColor="#61744f"/><stop offset=".84" stopColor="#17211b"/></radialGradient></defs><ellipse cx="315" cy="311" rx="208" ry="20" fill="#d3f36b" fillOpacity=".12"/><g className="bike3d-body"><g className="wheel-spin"><circle cx="163" cy="250" r="72" fill="url(#wheel)" stroke="#91a276" strokeWidth="2"/><circle cx="163" cy="250" r="42" stroke="#c8d6ad" strokeOpacity=".65" strokeWidth="2"/><path d="M163 208v84M121 250h84M133 220l60 60m0-60-60 60" stroke="#a9b797" strokeOpacity=".68" strokeWidth="2"/><circle cx="163" cy="250" r="10" fill="#c9daaa"/></g><g className="wheel-spin"><circle cx="465" cy="250" r="72" fill="url(#wheel)" stroke="#91a276" strokeWidth="2"/><circle cx="465" cy="250" r="42" stroke="#c8d6ad" strokeOpacity=".65" strokeWidth="2"/><path d="M465 208v84m-42-42h84m-72-30 60 60m0-60-60 60" stroke="#a9b797" strokeOpacity=".68" strokeWidth="2"/><circle cx="465" cy="250" r="10" fill="#c9daaa"/></g><path d="m162 247 76-91 74 89-110 5m36-94 112 4 115 90m-189-91 47 91m27-91 32 92m-74-90-41-22h-65l-34 27m173-8 48-41 36 4 27 30m-37-32 15-30 37 1 13 36" stroke="url(#metal)" strokeWidth="10" strokeLinejoin="round" strokeLinecap="round"/><path d="m242 154 31-47h80l28 21-31 39-80 8-28-21Z" fill="url(#tank)" stroke="#d5e5b6" strokeWidth="2"/><path d="M276 106h56l18 10h-83l9-10Zm58-3 23 4 17 13-29-2-11-15Z" fill="#26332b" stroke="#a6b886" strokeWidth="2"/><path d="m180 151-29-27 10-9 40 20-21 16Zm284-19 23-37 11 5-9 50-25-18Z" fill="#c3d49e" stroke="#dce6c9" strokeWidth="3"/><path d="m461 92 31 1 13 8-39 2-5-11Zm-303 18-18-9-12 7 19 9 11-7Z" fill="#e5efcb"/><path d="m247 178-33 28 44 15 55-31-66-12Zm73 13 32 4 28 37-49 1-22-42Z" fill="#91aa68" stroke="#cfdfad" strokeWidth="3"/><path d="m267 221-17 22 50 10 25-17-58-15Zm94 11 40 13 34 1-12 13h-74l12-27Z" fill="#415247" stroke="#a4b58c" strokeWidth="3"/><path d="m245 152-38-9-35 14m214 5 38-18 25 12" stroke="#e3edcf" strokeWidth="5" strokeLinecap="round"/><circle cx="164" cy="250" r="5" fill="#e1edc5"/><circle cx="465" cy="250" r="5" fill="#e1edc5"/></g></svg></div>{showCaption && <div className="bike3d-caption"><span>HILLRIDE GARAGE</span><strong>Find your <em>perfect cc.</em></strong><small>100 CC — 400 CC · MADE FOR INDIA</small></div>}{!interactive && <><span className="bike3d-orbit orbit-one"/><span className="bike3d-orbit orbit-two"/></>}</div>
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [page, setPage] = useState(routePage)
+  const [role, setRole] = useState(read('hillride-role', 'customer'))
+  const [customer, setCustomer] = useState(() => read('hillride-customer', null))
+  const [bikes, setBikes] = useState(readBikes)
+  const [bookings, setBookings] = useState(() => read('hillride-bookings', []))
+  const [selected, setSelected] = useState(() => read('hillride-pending-bike', null))
+  const [rideMode, setRideMode] = useState(() => read('hillride-ride-mode', 'self'))
+  const [search, setSearch] = useState('')
+  const [ccRange, setCcRange] = useState('all')
+  const [customerKind, setCustomerKind] = useState('Tourist')
+  const bikeScrollRef = useRef(null)
+  const [notice, setNotice] = useState('')
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  useEffect(() => { localStorage.setItem('hillride-bikes', JSON.stringify(bikes)) }, [bikes])
+  useEffect(() => { localStorage.setItem('hillride-bookings', JSON.stringify(bookings)) }, [bookings])
+  useEffect(() => { localStorage.setItem('hillride-role', JSON.stringify(role)) }, [role])
+  useEffect(() => { if (customer) localStorage.setItem('hillride-customer', JSON.stringify(customer)) }, [customer])
+  useEffect(() => { localStorage.setItem('hillride-ride-mode', JSON.stringify(rideMode)) }, [rideMode])
+  useEffect(() => {
+    if (window.location.pathname === '/') window.history.replaceState({}, '', '/customer')
+    const onPop = () => {
+      const nextPage = routePage()
+      setPage(nextPage)
+      if (nextPage === 'owner' || nextPage === 'rider' || nextPage === 'home' || nextPage === 'register') setRole(nextPage === 'owner' || nextPage === 'rider' ? nextPage : 'customer')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const go = (next) => {
+    const path = { home: '/customer', register: '/customer/register', owner: '/owner', rider: '/rider', admin: '/admin' }[next] || '/customer'
+    if (window.location.pathname !== path) window.history.pushState({}, '', path)
+    setPage(next); window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const toast = (message) => { setNotice(message); window.setTimeout(() => setNotice(''), 3000) }
+  const scrollBikes = (direction) => bikeScrollRef.current?.scrollBy({ left: direction * (bikeScrollRef.current.clientWidth * 0.8), behavior: 'smooth' })
+  const chooseBike = (bike) => {
+    setSelected(bike)
+    localStorage.setItem('hillride-pending-bike', JSON.stringify(bike))
+    if (!customer) {
+      go('register')
+      toast('Create a customer account to continue with this bike.')
+    }
+  }
+  const closeBooking = () => {
+    setSelected(null)
+    localStorage.removeItem('hillride-pending-bike')
+  }
+  const addBike = (event) => {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const bike = { id: `bike-${Date.now()}`, name: data.get('name'), cc: Number(data.get('cc')) || 0, mileage: Number(data.get('mileage')) || 0, mileageSource: 'owner', type: data.get('type'), price: Number(data.get('price')), location: data.get('location'), rating: 'New', image: 'photo-1558981806-ec527fa84c39', tag: 'New listing', available: true }
+    setBikes((list) => [bike, ...list]); event.currentTarget.reset(); toast('Your bike is listed and ready for riders.')
+  }
+  const registerCustomer = (event) => {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    if (data.get('password') !== data.get('confirmPassword')) {
+      toast('Those passwords do not match.')
+      return
+    }
+    setCustomer({ name: String(data.get('name')).trim(), email: String(data.get('email')).trim().toLowerCase(), phone: String(data.get('phone')).trim(), kind: customerKind, background: String(data.get('background') || '').trim(), baseLocation: String(data.get('baseLocation')).trim() })
+    setRole('customer')
+    go('home')
+    toast(selected ? 'Account ready. Finish booking your bike.' : 'Your HillRide customer profile is ready.')
+  }
+  const book = (event) => {
+    event.preventDefault()
+    if (!selected) return
+    const form = new FormData(event.currentTarget)
+    const booking = { id: `HR-${Math.random().toString(36).slice(2, 8).toUpperCase()}`, bike: selected.name, bikeId: selected.id, customer: form.get('name'), location: selected.location, destination: form.get('destination'), rideMode, date: form.get('date'), days: Number(form.get('days')), total: selected.price * Number(form.get('days')), status: 'Confirmed', createdAt: Date.now(), cancellableUntil: Date.now() + 5 * 60 * 1000 }
+    setBookings((list) => [booking, ...list]); closeBooking(); go('home'); toast(`Ride reserved! Booking ${booking.id}`)
+  }
+  const cancelBooking = (bookingId) => {
+    const booking = bookings.find((item) => item.id === bookingId)
+    if (!booking || Date.now() > booking.cancellableUntil) return toast('The 5-minute free cancellation window has ended.')
+    setBookings((list) => list.map((item) => item.id === bookingId ? { ...item, status: 'Cancelled', cancelledAt: Date.now() } : item))
+    toast('Booking cancelled within the free 5-minute window.')
+  }
+  const filtered = useMemo(() => bikes.filter((bike) => bike.available && `${bike.name} ${bike.type} ${bike.location}`.toLowerCase().includes(search.toLowerCase()) && (ccRange === 'all' || (ccRange === '100-150' && bike.cc >= 100 && bike.cc <= 150) || (ccRange === '151-250' && bike.cc >= 151 && bike.cc <= 250) || (ccRange === '251-400' && bike.cc >= 251 && bike.cc <= 400) || (ccRange === '401-500' && bike.cc >= 401 && bike.cc <= 500))), [bikes, search, ccRange])
+  const roleTitle = role === 'owner' ? 'Owner workspace' : role === 'rider' ? 'Rider workspace' : 'Customer'
+  return <div className="app-shell">
+    {page !== 'admin' && <header className="topbar"><button className="brand" onClick={() => go('home')} aria-label="HillRide home"><span className="brand-mark"><Icon name="ride" size={22}/></span><span>hill<span className="brand-accent">ride</span><small>THE HILLS ARE CALLING</small></span></button>
+      <nav className="main-nav"><button className={page === 'home' ? 'active' : ''} onClick={() => go('home')}>Customer</button><button className={page === 'owner' ? 'active' : ''} onClick={() => { setRole('owner'); go('owner') }}>Bike owner</button><button className={page === 'rider' ? 'active' : ''} onClick={() => { setRole('rider'); go('rider') }}>Rider</button></nav>
+      <div className="header-actions"><label className="role-select"><span className="online-dot"/><select aria-label="Switch workspace" value={role} onChange={(event) => { setRole(event.target.value); go(event.target.value === 'owner' ? 'owner' : event.target.value === 'rider' ? 'rider' : 'home') }}><option value="customer">Customer</option><option value="owner">Bike owner</option><option value="rider">Rider</option></select></label>{page === 'register' ? <button className="header-register" onClick={() => { closeBooking(); go('home') }}>Back to bikes</button> : <button className="header-register" onClick={() => customer ? toast(`Signed in as ${customer.name}`) : go('register')}>{customer ? customer.name.split(' ')[0] : 'Create account'}</button>}<button className="avatar" onClick={() => customer ? toast(`${customer.name} · ${customer.email}`) : go('register')} aria-label="Customer account">{customer?.name?.[0]?.toUpperCase() || 'A'}</button></div>
+    </header>}
+    {page === 'home' && <main>
+      <section className="hero"><img className="hero-image" src={arakuValleyHero} alt="Misty green hills and fields in Araku Valley"/><div className="hero-shade"/><div className="hero-copy"><div className="eyebrow light"><span/> YOUR NEXT ADVENTURE STARTS HERE</div><h1>Take the long way<br/><em>home.</em></h1><p>Find your ride. Chase the mountains.<br/>Make a story worth telling.</p><button className="button button-primary" onClick={() => document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })}>Find your ride <Icon name="arrow"/></button></div><Bike3D/><div className="hero-proof"><span><Icon name="star" size={15}/> 4.9/5</span><span>LOVED BY 12,000+ RIDERS</span></div><div className="hero-index">01 <span/> 03</div></section>
+      <section className="search-wrap"><div className="search-box"><label><Icon name="pin"/><span>WHERE TO?<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Araku, Paderu, Vanjangi..."/></span></label><span className="search-divider"/><label><Icon name="calendar"/><span>WHEN?<input type="date" aria-label="Pickup date" defaultValue={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}/></span></label><button className="button button-dark" onClick={() => document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })}>Explore bikes <Icon name="arrow"/></button></div></section>
+      <section className="ride-mode-section section"><div className="ride-mode-heading"><div><div className="eyebrow"><span/> PICK YOUR RIDE STYLE</div><h2>How would you like<br/>to <em>travel?</em></h2></div><p>Choose a booking type first. We’ll show local bikes for your trip next.</p></div><div className="ride-mode-options"><button type="button" className={`ride-mode-card${rideMode === 'self' ? ' chosen' : ''}`} aria-pressed={rideMode === 'self'} onClick={() => setRideMode('self')}><span className="ride-mode-radio">{rideMode === 'self' ? '✓' : ''}</span><span className="ride-mode-icon"><Icon name="ride" size={24}/></span><span className="ride-mode-copy"><strong>Bike only</strong><small>Choose a bike and ride yourself. Rider must be 18+ with the required valid licence.</small></span><span className="ride-mode-tag">SELF RIDE</span></button><button type="button" className={`ride-mode-card${rideMode === 'rider' ? ' chosen' : ''}`} aria-pressed={rideMode === 'rider'} onClick={() => setRideMode('rider')}><span className="ride-mode-radio">{rideMode === 'rider' ? '✓' : ''}</span><span className="ride-mode-icon rider-icon"><Icon name="ride" size={24}/><i>+</i></span><span className="ride-mode-copy"><strong>Bike with rider</strong><small>Book a bike with a verified rider. Travel as a passenger; local availability is confirmed.</small></span><span className="ride-mode-tag">PASSENGER</span></button></div></section>
+      <section className="browse section" id="browse"><div className="section-heading"><div><div className="eyebrow"><span/> LOCAL HILLRIDES</div><h2>Find your kind<br/>of <em>freedom.</em></h2></div><div className="browse-actions"><label className="cc-filter">ENGINE SIZE<select aria-label="Filter by engine size" value={ccRange} onChange={(event) => setCcRange(event.target.value)}><option value="all">100–500 cc</option><option value="100-150">100–150 cc</option><option value="151-250">151–250 cc</option><option value="251-400">251–400 cc</option><option value="401-500">401–500 cc</option></select></label><button className="text-link" onClick={() => { setSearch(''); setCcRange('all') }}>View all <Icon name="arrow"/></button><button className="carousel-arrow" onClick={() => scrollBikes(-1)} aria-label="Scroll bikes left">‹</button><button className="carousel-arrow" onClick={() => scrollBikes(1)} aria-label="Scroll bikes right">›</button></div></div><div className="bike-grid bike-rail" ref={bikeScrollRef}>{filtered.map((bike) => <article className="bike-card" key={bike.id}><div className="bike-photo"><img src={photo(bike.image, 800)} alt={bike.name}/>{bike.tag && <span className="bike-tag">{bike.tag}</span>}<span className="bike-rating"><Icon name="star" size={13}/> {bike.rating}</span></div><div className="bike-info"><div className="bike-meta"><span>{bike.cc || '—'} cc · {bike.type} · {bike.mileage || '—'} km/l*</span><span><Icon name="pin" size={13}/> {bike.location}</span></div><h3>{bike.name}</h3><div className="bike-bottom"><div><strong>{money(bike.price)}</strong><span> / day</span></div><button className="round-arrow" onClick={() => chooseBike(bike)} aria-label={`Book ${bike.name}`}><Icon name="arrow"/></button></div><small className="owner-rate-note">*Mileage is an estimate; confirm it with the owner. Rental rate is separate.</small></div></article>)}</div>{filtered.length === 0 && <div className="empty-state">No bikes in that spot yet. Try another destination.</div>}</section>
+      <section className="journey"><div className="journey-photo"><img src={arakuSunsetRoute} alt="Sunset light over the hills near Araku Valley"/><span className="journey-caption">ARAKU VALLEY · ANDHRA PRADESH</span></div><div className="journey-copy"><div className="eyebrow"><span/> MADE FOR THE MOUNTAIN ROAD</div><h2>The road is yours.<br/><em>Go find out.</em></h2><p>Local rides, properly maintained bikes, and the freedom to take that turn you almost missed. This is how the hills are meant to be seen.</p><div className="journey-stats"><div><strong>24<span>+</span></strong><small>DESTINATIONS</small></div><div><strong>1.2k</strong><small>HAPPY RIDERS</small></div><div><strong>4.9</strong><small>AVERAGE RATING</small></div></div><button className="button button-dark" onClick={() => document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })}>Start exploring <Icon name="arrow"/></button></div></section>
+      <section className="owner-cta"><div className="eyebrow light"><span/> GOT A BIKE?</div><h2>Your bike could<br/>be someone’s <em>best day.</em></h2><p>Join local owners making mountain adventures happen.</p><button className="button button-light" onClick={() => { setRole('owner'); go('owner') }}>List your bike <Icon name="arrow"/></button><span className="cta-number">H / R</span></section>
+    </main>}
+    {page === 'home' && <LocalPlaces onExplore={(place) => { setSearch(place); document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' }) }}/ >}
+    {page === 'home' && customer && <CustomerTrips bookings={bookings} onCancel={cancelBooking} />}
+    {page === 'register' && <main className="register-page"><section className="register-aside"><div className="eyebrow light"><span/> YOUR NEXT RIDE STARTS HERE</div><h1>A little closer<br/>to <em>out there.</em></h1><p>{selected ? `Create your free account to continue booking the ${selected.name}.` : 'Create your free account to book a bike and keep every ride in one place.'}</p><div className="register-perks"><div><span>01</span><strong>Find your fit</strong><small>Compare bikes from 100 cc to 400 cc.</small></div><div><span>02</span><strong>Book in a few taps</strong><small>Choose your ride, dates, and pickup spot.</small></div><div><span>03</span><strong>Keep your plans handy</strong><small>Your bookings stay together in one place.</small></div></div><div className="register-illustration"><Bike3D showCaption={false}/></div></section><section className="register-form-side"><form className="register-form" onSubmit={registerCustomer}><div className="eyebrow"><span/> CUSTOMER REGISTRATION</div><h2>Let’s get you <em>rolling.</em></h2><p className="register-intro">{selected ? `Register to reserve the ${selected.name}. You can finish your booking right after.` : 'Enter your details to set up your HillRide customer profile.'}</p><div className="register-fields"><label className="field">Full name<input name="name" autoComplete="name" required minLength="2" placeholder="Your name"/></label><label className="field">Mobile number<input name="phone" type="tel" autoComplete="tel" inputMode="tel" pattern="[+0-9 ()-]{8,18}" required placeholder="+91 98765 43210"/></label><label className="field">I’m here as<select value={customerKind} onChange={(event) => setCustomerKind(event.target.value)}><option>Tourist</option><option>Student</option><option>Working professional</option><option>Local resident</option></select></label>{customerKind !== 'Tourist' && <label className="field">{customerKind === 'Student' ? 'School / college and course' : 'Workplace / role'}<input name="background" required placeholder={customerKind === 'Student' ? 'College and course' : 'Workplace and role'}/></label>}<label className="field">Where are you staying?<input name="baseLocation" required placeholder="Araku, Paderu, or nearby"/></label><div className="register-two"><label className="field">Password<input name="password" type="password" autoComplete="new-password" minLength="8" required placeholder="At least 8 characters"/></label><label className="field">Confirm password<input name="confirmPassword" type="password" autoComplete="new-password" minLength="8" required placeholder="Type it again"/></label></div></div><label className="register-terms"><input type="checkbox" required/><span>I agree to the HillRide terms and privacy policy.</span></label><button className="button button-dark register-submit">{selected ? 'Register & continue booking' : 'Create customer account'} <Icon name="arrow"/></button><div className="register-footnote"><Icon name="shield" size={16}/> Your details stay with your HillRide profile.</div></form></section></main>}
+    {page === 'owner' && <main className="workspace"><WorkspaceTop eyebrow="YOUR GARAGE, YOUR RULES" title={<>Make your bike<br/><em>go places.</em></>} subtitle="List your ride, meet the people heading for the hills, and earn on your own schedule."/><div className="owner-layout"><form className="panel listing-form" onSubmit={addBike}><div className="panel-title"><div><span className="step-label">01 / ADD A LISTING</span><h3>Tell us about your bike</h3></div><span className="panel-icon"><Icon name="ride"/></span></div><div className="form-grid"><label className="field wide">Bike name<input name="name" required placeholder="e.g. Royal Enfield Hunter 350"/></label><label className="field">Engine size (cc)<input name="cc" type="number" min="100" max="500" required placeholder="350"/></label><label className="field">Bike type<select name="type"><option>Adventure</option><option>Cruiser</option><option>Sport</option><option>Street</option><option>Scooter</option></select></label><label className="field">Owner rate per day (₹)<input name="price" type="number" min="100" required placeholder="1500"/></label><label className="field">Owner-reported mileage<input name="mileage" type="number" min="5" max="100" required placeholder="35"/></label><label className="field">Pickup location<input name="location" required placeholder="Araku / Paderu / nearby"/></label><label className="field wide">A little about your ride<textarea placeholder="Service history, comfort, and what riders should know" rows="3"/></label></div><div className="owner-fee-note"><Icon name="shield" size={17}/><span><strong>Local owner onboarding</strong><small>A one-time partner fee applies. We’ll show the confirmed amount before payment or approval.</small></span></div><div className="form-footer"><span><Icon name="shield" size={16}/> Bike, permit, and condition details reviewed before listing</span><button className="button button-dark">Submit for review <Icon name="arrow"/></button></div></form><aside className="owner-aside"><div className="owner-note"><span className="note-symbol">↗</span><h3>Local bikes.<br/>Local knowledge.</h3><p>List a ride you maintain and know well. Your estimate helps riders compare running costs.</p></div><div className="stat-card"><span>YOUR LISTINGS</span><strong>{bikes.filter((b) => !initialBikes.some((i) => i.id === b.id)).length}</strong><small>Bike listings on HillRide</small></div><div className="stat-card"><span>YOUR BOOKINGS</span><strong>{bookings.length}</strong><small>Rides reserved so far</small></div></aside></div><section className="workspace-list"><div className="section-heading compact"><div><div className="eyebrow"><span/> YOUR FLEET</div><h2>Listed <em>bikes.</em></h2></div></div><div className="table-wrap"><table><thead><tr><th>BIKE</th><th>LOCATION</th><th>DAILY RATE</th><th>STATUS</th></tr></thead><tbody>{bikes.slice(0, 8).map((bike) => <tr key={bike.id}><td><strong>{bike.name}</strong><small>{bike.cc ? `${bike.cc} cc · ` : ''}${bike.type} · {bike.mileage || '—'} km/l</small></td><td>{bike.location}</td><td>{money(bike.price)}</td><td><span className="status-pill">● Available</span></td></tr>)}</tbody></table></div></section></main>}
+    {page === 'rider' && <main className="workspace"><WorkspaceTop eyebrow="YOUR NEXT RIDE IS WAITING" title={<>Out here, every<br/>ride is a <em>story.</em></>} subtitle="Pick up a booking, keep your customers in the loop, and get out on the road."/><div className="rider-overview"><div className="rider-welcome"><div className="eyebrow light"><span/> RIDER DASHBOARD</div><h3>Hey, rider.<br/>Ready to roll?</h3><p>Your assigned trips and the details you need for the road.</p></div><div className="rider-stat"><span>AVAILABLE TRIPS</span><strong>{bookings.filter((b) => b.status === 'Confirmed').length}</strong><small>Ready for pickup</small></div><div className="rider-stat"><span>COMPLETED</span><strong>{bookings.filter((b) => b.status === 'Completed').length}</strong><small>Trips this season</small></div></div><section className="workspace-list"><div className="section-heading compact"><div><div className="eyebrow"><span/> THE ROAD AHEAD</div><h2>Your <em>trips.</em></h2></div></div>{bookings.length ? <div className="table-wrap"><table><thead><tr><th>BOOKING</th><th>RENTER</th><th>PICKUP</th><th>DATE</th><th>STATUS</th><th/></tr></thead><tbody>{bookings.map((booking) => <tr key={booking.id}><td><strong>{booking.bike}</strong><small>{booking.id}</small></td><td>{booking.customer}</td><td>{booking.location}</td><td>{booking.date}</td><td><span className="status-pill">● {booking.status}</span></td><td><button className="small-action" onClick={() => { setBookings((list) => list.map((item) => item.id === booking.id ? { ...item, status: item.status === 'Completed' ? 'Completed' : 'Completed' } : item)); toast('Trip marked complete.') }}>Complete</button></td></tr>)}</tbody></table></div> : <div className="empty-panel"><span><Icon name="calendar" size={24}/></span><h3>No trips on the board yet.</h3><p>New bookings will show up here when customers reserve a bike.</p></div>}</section><section className="rider-tip"><span><Icon name="shield" size={21}/></span><div><strong>Good rides start with a quick check.</strong><p>Confirm the bike condition and pickup details with the owner before every trip.</p></div></section></main>}
+    {page === 'admin' && <main className="admin-page"><aside className="admin-sidebar"><button className="brand admin-brand" onClick={() => go('admin')}><span className="brand-mark"><Icon name="ride" size={22}/></span><span>hill<span className="brand-accent">ride</span><small>CONTROL ROOM</small></span></button><div className="admin-label">MANAGEMENT</div><button className="admin-link selected"><span>◫</span>Overview</button><button className="admin-link" onClick={() => document.getElementById('admin-bookings')?.scrollIntoView({ behavior: 'smooth' })}><span>⌁</span>Bookings <b>{bookings.length}</b></button><button className="admin-link" onClick={() => document.getElementById('admin-fleet')?.scrollIntoView({ behavior: 'smooth' })}><span>♧</span>Fleet <b>{bikes.length}</b></button><button className="admin-link" onClick={() => toast('Owner applications are all up to date.')}><span>◎</span>Owners</button><div className="admin-side-bottom"><span className="admin-avatar">A</span><span><strong>Administrator</strong><small>Full access</small></span><button aria-label="Back to customer site" onClick={() => go('home')}><Icon name="logout" size={17}/></button></div></aside><section className="admin-content"><header className="admin-header"><div><div className="eyebrow"><span/> CONTROL ROOM</div><h1>Good morning, Admin.</h1><p>Here’s how HillRide is doing today.</p></div><div className="admin-header-right"><span className="live-label"><i/> LIVE OVERVIEW</span><span className="admin-date">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div></header><div className="admin-metrics"><Metric label="TOTAL BOOKINGS" value={String(bookings.length + 128).padStart(3, '0')} change="12.8%" icon="calendar"/><Metric label="ACTIVE RIDES" value={String(bookings.filter((b) => b.status === 'Confirmed').length + 8).padStart(2, '0')} change="Live now" icon="ride"/><Metric label="REGISTERED BIKES" value={String(bikes.length + 42).padStart(2, '0')} change="Across 8 cities" icon="shield"/><Metric label="GROSS REVENUE" value={money(bookings.reduce((sum, b) => sum + b.total, 0) + 284500)} change="This month" icon="star"/></div><div className="admin-panels"><section className="panel admin-chart"><div className="panel-title"><div><span className="step-label">BOOKING ACTIVITY</span><h3>Rides over time</h3></div><select aria-label="Chart period"><option>Last 7 days</option><option>Last 30 days</option></select></div><div className="chart"><div className="chart-y"><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div><div className="chart-main"><div className="chart-gridlines"><i/><i/><i/><i/><i/></div><div className="chart-bars">{[['MON', 42], ['TUE', 66], ['WED', 48], ['THU', 82], ['FRI', 58], ['SAT', 100], ['SUN', 72]].map(([day, height]) => <div className="chart-column" key={day}><span style={{ height: `${height}%` }}/><small>{day}</small></div>)}</div></div></div></section><section className="panel admin-activity"><div className="panel-title"><div><span className="step-label">AT A GLANCE</span><h3>Today’s pulse</h3></div><span className="pulse-dot"/></div><div className="pulse-row"><span className="pulse-icon warm"><Icon name="ride"/></span><span><strong>Rides in progress</strong><small>Out on the mountain roads</small></span><b>08</b></div><div className="pulse-row"><span className="pulse-icon cool"><Icon name="clock"/></span><span><strong>Awaiting pickup</strong><small>Scheduled for today</small></span><b>05</b></div><div className="pulse-row"><span className="pulse-icon green"><Icon name="shield"/></span><span><strong>New owner listings</strong><small>Ready for review</small></span><b>03</b></div><button className="admin-action" onClick={() => { setRole('owner'); go('owner') }}>Review owner workspace <Icon name="arrow" size={15}/></button></section></div><section className="panel admin-bookings" id="admin-bookings"><div className="panel-title"><div><span className="step-label">LATEST ACTIVITY</span><h3>Recent bookings</h3></div><button className="text-link" onClick={() => setBookings([])}>Clear demo bookings <Icon name="arrow"/></button></div><div className="table-wrap"><table><thead><tr><th>BOOKING ID</th><th>CUSTOMER</th><th>BIKE</th><th>LOCATION</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody>{bookings.slice(0, 5).map((booking) => <tr key={booking.id}><td><strong>{booking.id}</strong></td><td>{booking.customer}</td><td>{booking.bike}</td><td>{booking.location}</td><td>{money(booking.total)}</td><td><span className="status-pill">● {booking.status}</span></td></tr>)}{bookings.length === 0 && <tr><td><strong>HR-842901</strong><small>Today, 10:42 AM</small></td><td>Arjun Mehta</td><td>Himalayan 450</td><td>Manali</td><td>₹3,798</td><td><span className="status-pill">● In progress</span></td></tr>}</tbody></table></div></section></section></main>}
+    {page !== 'admin' && <footer className="footer"><button className="brand footer-brand" onClick={() => go('home')}><span className="brand-mark"><Icon name="ride" size={19}/></span><span>hill<span className="brand-accent">ride</span></span></button><span>THE HILLS ARE CALLING. ANSWER THEM.</span></footer>}
+    {selected && page === 'home' && customer && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeBooking() }}><form className="booking-modal" onSubmit={book}><button type="button" className="modal-close" onClick={closeBooking}>×</button><div className="modal-viewer"><Bike3D interactive={true} showCaption={false}/><div className="viewer-instruction">DRAG TO ROTATE · 360°</div></div><div className="modal-content"><div className="eyebrow"><span/> RESERVE YOUR RIDE</div><h2>{selected.name}</h2><div className="modal-meta"><span><Icon name="pin" size={15}/> {selected.location}</span><span>{selected.cc} cc · {selected.type}</span></div><div className="modal-price"><strong>{money(selected.price)}</strong> / day <span>· estimated {selected.mileage || '—'} km/l</span></div><div className="condition-summary"><span className="condition-mark">✓</span><div><strong>See the bike’s condition before pickup</strong><small>Owner and customer complete a photo check together before the ride starts.</small></div><details><summary>What gets checked</summary><p>Body panels, tyres, lights, mirrors, odometer, fuel level, and existing marks are photographed at handoff. Any damage claim needs a matched before/after record and review.</p></details></div><div className={`ride-mode-summary ${rideMode}`}><span className="ride-mode-icon"><Icon name="ride" size={18}/></span><span><small>YOUR BOOKING TYPE</small><strong>{rideMode === 'rider' ? 'Bike with rider · passenger trip' : 'Bike only · self ride'}</strong><em>{rideMode === 'rider' ? 'A verified rider accompanies you; service availability is confirmed locally.' : 'Rider must be 18+ and hold the required valid licence.'}</em></span></div><div className="form-grid"><label className="field wide">Where would you like to go?<select name="destination"><option>Explore near {selected.location}</option><option>Araku Valley</option><option>Borra Caves · check access</option><option>Paderu viewpoint</option><option>Vanjangi · check current local advisory</option></select></label><label className="field wide">Your name<input name="name" autoComplete="name" required defaultValue={customer.name}/></label><label className="field">Pickup date<input name="date" type="date" min={new Date().toISOString().slice(0, 10)} required defaultValue={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}/></label><label className="field">How many days?<select name="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="5">5 days</option><option value="7">7 days</option></select></label></div><p className="booking-policy">Free cancellation for 5 minutes after booking. Ride bookings require age and licence checks; rider service availability is confirmed with the local operator.</p><div className="modal-total"><span>Bike rental estimate</span><strong>{money(selected.price)} <small>/ day</small></strong></div><button className="button button-dark modal-submit">Confirm booking <Icon name="arrow"/></button></div></form></div>}
+    {notice && <div className="toast"><span>✓</span>{notice}</div>}
+  </div>
 }
+
+function LocalPlaces({ onExplore }) {
+  const [reviews, setReviews] = useState(() => read('hillride-place-feedback', {}))
+  const [activeReview, setActiveReview] = useState(null)
+  const [reviewMessage, setReviewMessage] = useState('')
+  const places = [
+    { name: 'Araku Valley', kind: 'COFFEE · VALLEY ROADS', detail: 'Build a relaxed loop around Araku town and local coffee stops.', query: 'Araku', image: 'photo-1470770841072-f978cf4d019e', status: 'Route idea' },
+    { name: 'Borra Caves', kind: 'CAVES · ANANTHAGIRI', detail: 'Plan a day trip from Araku and confirm cave access before setting out.', query: 'Araku', image: 'photo-1500530855697-b586d89ba3ee', status: 'Check access' },
+    { name: 'Paderu', kind: 'HILL TOWN · VIEWPOINTS', detail: 'Explore the Paderu side of the district at your own pace.', query: 'Paderu', image: 'photo-1464822759023-fed622ff2c3b', status: 'Route idea' },
+    { name: 'Vanjangi Hills', kind: 'SUNRISE · LOCAL ADVISORY', detail: 'Check current road and visitor advisories before travelling.', query: 'Paderu', image: 'photo-1500534623283-312aade485b7', status: 'Access check required' },
+  ]
+  const submitReview = (event, placeName) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const updated = { ...reviews, [placeName]: { rating: Number(form.get('rating')), note: String(form.get('note')).trim(), at: Date.now() } }
+    setReviews(updated)
+    localStorage.setItem('hillride-place-feedback', JSON.stringify(updated))
+    setReviewMessage('Thanks. Your local feedback is saved on this device.')
+    setActiveReview(null)
+    window.setTimeout(() => setReviewMessage(''), 2800)
+  }
+  return <section className="local-places section"><div className="section-heading"><div><div className="eyebrow"><span/> GO BEYOND THE TOWN</div><h2>Pick a place.<br/><em>We’ll find a way.</em></h2></div><p className="place-intro">Local route ideas for Araku, Paderu, and nearby stops. Road access can change; check the latest local advisory before you leave.</p></div><div className="place-grid">{places.map((place) => <article className="place-card" key={place.name}><img src={photo(place.image, 700)} alt={`${place.name} tourism route in Alluri Sitharama Raju district`}/><span className="place-status">{place.status}</span><div className="place-card-copy"><span>{place.kind}</span><h3>{place.name}</h3><p>{place.detail}</p><button onClick={() => onExplore(place.query)}>Find bikes nearby <Icon name="arrow" size={15}/></button><button className="review-toggle" onClick={() => setActiveReview(activeReview === place.name ? null : place.name)}>{reviews[place.name] ? `Your feedback · ${reviews[place.name].rating}/5` : 'Leave place feedback'}</button>{activeReview === place.name && <form className="place-review-form" onSubmit={(event) => submitReview(event, place.name)}><label>Visit rating<select name="rating"><option value="5">5 · Excellent</option><option value="4">4 · Good</option><option value="3">3 · Okay</option><option value="2">2 · Needs work</option><option value="1">1 · Poor</option></select></label><label>Your note<textarea name="note" maxLength="240" required placeholder="Road, access, or visit tips for others"/></label><button type="submit">Save feedback</button></form>}</div></article>)}</div><div className="route-hint"><Icon name="pin" size={17}/><span><strong>Route ideas are a starting point.</strong> Suggested roads, distance, weather, and local closures should be confirmed before a ride.</span>{reviewMessage && <small className="review-toast">{reviewMessage}</small>}</div></section>
+}
+
+function CustomerTrips({ bookings, onCancel }) {
+  return <section className="customer-trips section"><div className="section-heading"><div><div className="eyebrow"><span/> YOUR HILLRIDE PLAN</div><h2>Bookings & <em>trip details.</em></h2></div><span className="cancel-window"><Icon name="clock" size={15}/> Free cancellation for 5 minutes after booking</span></div>{bookings.length ? <div className="customer-trip-list">{bookings.map((booking) => { const canCancel = booking.status === 'Confirmed' && Date.now() <= booking.cancellableUntil; return <article className="customer-trip" key={booking.id}><div className="trip-bike-icon"><Icon name="ride" size={22}/></div><div className="trip-main"><strong>{booking.bike}</strong><span>{booking.location} → {booking.destination || 'Local ride'} · {booking.date}</span><small>{booking.rideMode === 'rider' ? 'Passenger trip with rider' : 'Self ride'} · {booking.id}</small></div><div className="trip-price"><strong>{money(booking.total)}</strong><span>{booking.status}</span></div>{canCancel && <button className="small-action cancel-action" onClick={() => onCancel(booking.id)}>Cancel within 5 min</button>}</article> })}</div> : <div className="empty-panel"><span><Icon name="calendar" size={24}/></span><h3>Your next local trip starts here.</h3><p>Pick a bike and route above to see your booking details on this page.</p></div>}</section>
+}
+
+function WorkspaceTop({ eyebrow, title, subtitle }) { return <section className="workspace-hero"><div className="workspace-hero-text"><div className="eyebrow light"><span/> {eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div><div className="workspace-mark"><Icon name="ride" size={68}/><span>H / R</span></div></section> }
+function Metric({ label, value, change, icon }) { return <div className="metric-card"><div className="metric-top"><span>{label}</span><span className="metric-icon"><Icon name={icon} size={17}/></span></div><strong>{value}</strong><div className="metric-bottom"><span>↗ {change}</span><small>vs. last month</small></div></div> }
 
 export default App

@@ -1,0 +1,138 @@
+.owner-fee-note {
+  margin-top: 17px;
+  padding: 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: #f1f4e9;
+  color: #75864e;
+}
+.owner-fee-note > span { display: flex; flex-direction: column; gap: 3px; }
+.owner-fee-note strong { color: #536746; font-size: 9px; }
+.owner-fee-note small { color: #7f8978; font-size: 8px; line-height: 1.5; }
+.owner-rate-note { display: block; margin-top: 7px; color: #989d94; font-size: 7px; }
+.bike-meta { gap: 5px; }
+.bike-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.condition-summary {
+  display: grid;
+  grid-template-columns: 23px 1fr;
+  column-gap: 8px;
+  margin: 12px 0;
+  padding: 11px;
+  border: 1px solid #e4ead9;
+  background: #f0f4e8;
+}
+.condition-mark { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #d6e8b1; color: #4c6837; font-size: 12px; font-weight: 700; }
+.condition-summary > div { display: flex; flex-direction: column; gap: 3px; }
+.condition-summary strong { color: #40533a; font-size: 9px; }
+.condition-summary small { color: #7b8574; font-size: 8px; line-height: 1.45; }
+.condition-summary details { grid-column: 2; margin-top: 7px; color: #718050; font-size: 8px; }
+.condition-summary summary { cursor: pointer; font-weight: 700; }
+.condition-summary details p { margin: 6px 0 0; color: #737d6f; line-height: 1.55; }
+.booking-policy { margin: 12px 0; color: #7c8378; font-size: 8px; line-height: 1.5; }
+.modal-price > span { color: #8b9287; font-size: 8px; }
+
+.local-places { padding: 70px 24px 64px; }
+.local-places > .section-heading { align-items: flex-end; }
+.place-intro { max-width: 340px; margin: 0 0 4px; color: #7d8579; font-size: 10px; line-height: 1.7; }
+.place-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.place-card { min-width: 0; border: 1px solid #ebeee8; background: #fff; }
+.place-card > img { display: block; width: 100%; height: 140px; object-fit: cover; }
+.place-status { position: relative; display: inline-block; margin: -11px 0 0 11px; padding: 5px 7px; background: #e6efcf; color: #59713e; font-size: 7px; font-weight: 700; letter-spacing: .4px; }
+.place-card-copy { padding: 1px 12px 13px; }
+.place-card-copy > span { display: block; margin: 5px 0; color: #87907f; font-size: 7px; font-weight: 700; letter-spacing: 1px; }
+.place-card-copy h3 { margin: 6px 0; color: #2e382f; font: 700 13px 'Manrope', sans-serif; letter-spacing: -.3px; }
+.place-card-copy p { height: 43px; margin-bottom: 8px; color: #858c82; font-size: 8px; line-height: 1.55; }
+.place-card-copy button { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: #617748; font-size: 8px; font-weight: 700; }
+.place-card-copy .review-toggle { margin-top: 8px; color: #858c82; font-size: 7px; font-weight: 600; }
+.place-review-form { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #edf0e9; }
+.place-review-form label { display: flex; flex-direction: column; gap: 4px; color: #66715f; font-size: 7px; font-weight: 700; }
+.place-review-form select, .place-review-form textarea { width: 100%; border: 1px solid #e4e9de; background: #fbfcf9; padding: 6px; color: #465442; font-size: 8px; }
+.place-review-form textarea { min-height: 48px; resize: vertical; }
+.place-review-form button { padding: 6px 8px; background: #e7efcf; color: #4f673b; }
+.review-toast { margin-left: auto; color: #5c7348; font-size: 8px; }
+
+.ride-mode-section { padding: 54px 24px 23px; }
+.ride-mode-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 17px; }
+.ride-mode-heading h2 { margin: 9px 0 0; color: #26352a; font: 600 29px/1.16 'Manrope', sans-serif; letter-spacing: -1.2px; }
+.ride-mode-heading h2 em { color: #71844e; font-family: Georgia, serif; font-weight: 400; }
+.ride-mode-heading > p { max-width: 300px; margin: 0 0 4px; color: #7d8579; font-size: 10px; line-height: 1.6; }
+.ride-mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.ride-mode-card { min-height: 107px; padding: 16px; display: flex; align-items: center; gap: 13px; text-align: left; border: 1px solid #e2e7dd; background: #fff; color: #28362d; transition: border-color .18s, background .18s, transform .18s; }
+.ride-mode-card:hover { border-color: #aec681; transform: translateY(-2px); }
+.ride-mode-card.chosen { border: 1.5px solid #88a65a; background: #f2f6e9; box-shadow: 0 5px 18px #35492b0b; }
+.ride-mode-radio { width: 19px; height: 19px; flex: 0 0 19px; display: grid; place-items: center; border: 1px solid #cfd8c6; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; }
+.ride-mode-card.chosen .ride-mode-radio { border-color: #728b4f; background: #728b4f; }
+.ride-mode-icon { position: relative; width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 50%; background: #e7eed9; color: #5a7347; }
+.ride-mode-icon.rider-icon i { position: absolute; right: -3px; bottom: -2px; width: 17px; height: 17px; display: grid; place-items: center; border: 2px solid #f2f6e9; border-radius: 50%; background: #718a4b; color: #fff; font: 700 12px 'DM Sans', sans-serif; }
+.ride-mode-copy { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.ride-mode-copy strong { color: #2e3b30; font: 700 13px 'Manrope', sans-serif; }
+.ride-mode-copy small { max-width: 350px; color: #768073; font-size: 9px; line-height: 1.55; }
+.ride-mode-tag { align-self: flex-start; padding: 5px 7px; background: #fff; color: #6b7e53; font-size: 7px; font-weight: 700; letter-spacing: .8px; }
+.ride-mode-summary { display: flex; gap: 9px; align-items: center; margin: 10px 0; padding: 9px 10px; border: 1px solid #e1e8d8; background: #f1f5e9; }
+.ride-mode-summary.rider { border-color: #eadfce; background: #f6f1e9; }
+.ride-mode-summary > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.ride-mode-summary small { color: #76836a; font-size: 7px; letter-spacing: .8px; font-weight: 700; }
+.ride-mode-summary strong { color: #3b4c34; font-size: 9px; }
+.ride-mode-summary em { color: #7d8579; font-size: 7px; font-style: normal; }
+.route-hint { display: flex; align-items: center; gap: 8px; margin-top: 13px; padding: 10px 12px; background: #f0f2eb; color: #798276; font-size: 8px; }
+.route-hint svg { flex-shrink: 0; color: #70864e; }
+.route-hint strong { color: #516244; }
+
+.customer-trips { padding: 52px 24px 63px; }
+.customer-trips .section-heading { align-items: center; }
+.cancel-window { display: flex; align-items: center; gap: 6px; color: #70834f; font-size: 9px; font-weight: 600; }
+.customer-trip-list { display: flex; flex-direction: column; gap: 9px; }
+.customer-trip { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid #e9ece5; background: #fff; }
+.trip-bike-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #edf2e4; color: #5c7547; }
+.trip-main { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.trip-main strong { color: #303a30; font: 700 11px 'Manrope', sans-serif; }
+.trip-main > span { color: #737d71; font-size: 9px; }
+.trip-main small { color: #999e96; font-size: 8px; }
+.trip-price { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.trip-price strong { color: #354235; font: 700 12px 'Manrope', sans-serif; }
+.trip-price span { color: #758b4f; font-size: 8px; }
+.cancel-action { margin-left: 6px; white-space: nowrap; }
+.local-places + .customer-trips { padding-top: 5px; }
+
+@media (max-width: 900px) {
+  .place-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .place-card > img { height: 160px; }
+}
+@media (max-width: 620px) {
+  .ride-mode-section { padding: 38px 15px 16px; }
+  .ride-mode-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .ride-mode-heading h2 { font-size: 25px; }
+  .ride-mode-heading > p { font-size: 9px; }
+  .ride-mode-options { grid-template-columns: 1fr; gap: 8px; }
+  .ride-mode-card { min-height: 88px; padding: 11px; gap: 9px; }
+  .ride-mode-icon { width: 35px; height: 35px; flex-basis: 35px; }
+  .ride-mode-copy strong { font-size: 11px; }
+  .ride-mode-copy small { font-size: 8px; }
+  .ride-mode-tag { padding: 4px 5px; font-size: 6px; }
+  .owner-fee-note small { font-size: 7px; }
+  .condition-summary { margin: 8px 0; padding: 8px; }
+  .condition-summary strong, .condition-summary small, .booking-policy { font-size: 7px; }
+  .modal-price > span { display: block; margin-top: 3px; }
+  .local-places { padding: 45px 15px; }
+  .local-places > .section-heading { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .place-intro { font-size: 9px; }
+  .place-grid { gap: 9px; }
+  .place-card > img { height: 110px; }
+  .place-card-copy { padding: 1px 9px 10px; }
+  .place-card-copy h3 { font-size: 11px; }
+  .place-card-copy p { height: 53px; font-size: 7px; }
+  .place-card-copy > span { font-size: 6px; letter-spacing: .5px; }
+  .place-card-copy .review-toggle { font-size: 6px; }
+  .place-status { margin-left: 7px; font-size: 6px; }
+  .route-hint { align-items: flex-start; font-size: 7px; line-height: 1.5; }
+  .customer-trips { padding: 25px 15px 38px; }
+  .customer-trips .section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .cancel-window { font-size: 8px; }
+  .customer-trip { align-items: flex-start; flex-wrap: wrap; gap: 8px; padding: 11px; }
+  .trip-bike-icon { width: 31px; height: 31px; }
+  .trip-main { min-width: calc(100% - 42px); }
+  .trip-price { align-items: flex-start; margin-left: 39px; }
+  .cancel-action { margin-left: auto; font-size: 8px; }
+}
