@@ -4,7 +4,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer,
-                                Table, TableStyle, PageBreak, KeepTogether)
+                                Table, TableStyle, PageBreak, KeepTogether, Flowable)
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
@@ -45,6 +45,32 @@ styles.add(ParagraphStyle(name='Centerx', fontName=BOLD, fontSize=8.3, leading=1
 
 def P(text, style='Bodyx'):
     return Paragraph(text, styles[style])
+
+class DownArrow(Flowable):
+    def __init__(self, label='', height=10):
+        super().__init__()
+        self.label = label
+        self.width = 58*mm
+        self.height = height
+
+    def wrap(self, availWidth, availHeight):
+        self.width = availWidth
+        return availWidth, self.height
+
+    def draw(self):
+        canvas = self.canv
+        canvas.saveState()
+        canvas.setStrokeColor(GREEN)
+        canvas.setFillColor(GREEN)
+        canvas.setLineWidth(1)
+        x = self.width / 2
+        canvas.line(x, self.height-1, x, 3)
+        canvas.line(x, 3, x-3, 7)
+        canvas.line(x, 3, x+3, 7)
+        if self.label:
+            canvas.setFont(BOLD, 8)
+            canvas.drawString(x+6, 3, self.label)
+        canvas.restoreState()
 
 def table(rows, widths, header=True, font='Smallx', padding=5):
     data=[]
@@ -92,11 +118,11 @@ story += [scope, P('Modules and features','H2x'), table([['Module','Key features
 story += [PageBreak(), P('03  |  Technical design', 'H1x'), P('Technology stack','H2x'), table([['Layer','Technology','Role in HillRide'],['Frontend','React 19, Vite 8, JavaScript, CSS','Responsive, component-based browser interface.'],['Backend','Node.js, Express 5','REST endpoints for booking, routes, payments, and location shares.'],['Realtime','Socket.IO','Broadcast ride location changes to connected share viewers.'],['Prototype storage','Browser localStorage and backend JSON file','Current demo persistence; separate stores are not yet integrated.'],['Routing','OSRM-compatible Directions API','Road geometry, distance, duration, and turn-step data.'],['Payment utility','UPI URI and QRCode package','Creates a pending QR payment request when a VPA is configured.'],['Security middleware','Helmet, CORS, hashed access keys','Baseline response headers, origin policy, and booking-key handling.'],['Version control / hosting','Git repository present; hosting TBD','No repository URL or deployed endpoint was found in project files.']], [30*mm,51*mm,93*mm],font='Tinyx',padding=4), P('System architecture','H2x')]
 arch=Table([
     [P('CUSTOMER / OWNER / RIDER','Centerx'),'',''],
-    [P('↓','Centerx'),'',''],
+    [DownArrow(),'',''],
     [P('React + Vite browser UI<br/>localStorage demo state','Centerx'),'',''],
-    [P('↓ REST / JSON requests','Centerx'),'',''],
+    [DownArrow('REST / JSON requests'),'',''],
     [P('Express API + Socket.IO','Centerx'),'',''],
-    [P('↓','Centerx'),P('↓','Centerx'),P('↓','Centerx')],
+    [DownArrow(),DownArrow(),DownArrow()],
     [P('JSON prototype store','Centerx'),P('OSRM directions','Centerx'),P('UPI QR utility','Centerx')]
 ],colWidths=[58*mm,58*mm,58*mm],hAlign='LEFT')
 arch.setStyle(TableStyle([('SPAN',(0,0),(2,0)),('SPAN',(0,1),(2,1)),('SPAN',(0,2),(2,2)),('SPAN',(0,3),(2,3)),('SPAN',(0,4),(2,4)),('BACKGROUND',(0,0),(-1,-1),PALE),('BOX',(0,0),(-1,-1),.6,LINE),('INNERGRID',(0,0),(-1,-1),.4,LINE),('TOPPADDING',(0,0),(-1,-1),3),('BOTTOMPADDING',(0,0),(-1,-1),3)]))
